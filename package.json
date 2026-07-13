@@ -1,0 +1,25 @@
+{
+  "name": "calpro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CalPro monorepo root - shared tooling for backend (Node/Express) and frontend (Expo)",
+  "scripts": {
+    "prepare": "husky",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run start"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.0.8"
+  },
+  "lint-staged": {
+    "backend/**/*.ts": [
+      "npm --prefix backend run lint:fix",
+      "npm --prefix backend run format"
+    ],
+    "frontend/**/*.{ts,tsx}": [
+      "npm --prefix frontend run lint:fix",
+      "npm --prefix frontend run format"
+    ]
+  }
+}

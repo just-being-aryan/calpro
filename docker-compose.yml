@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: calpro-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: calpro
+    ports:
+      - "5432:5432"
+    volumes:
+      - calpro_postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: calpro-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - calpro_redis_data:/data
+
+  mongo:
+    image: mongo:8
+    container_name: calpro-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - calpro_mongo_data:/data/db
+
+volumes:
+  calpro_postgres_data:
+  calpro_redis_data:
+  calpro_mongo_data:
