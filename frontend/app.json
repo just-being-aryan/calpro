@@ -8,9 +8,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.calpro.app"
     },
     "android": {
+      "package": "com.calpro.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -23,11 +25,28 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-image",
       "expo-secure-store",
-      "expo-status-bar",
       "expo-splash-screen",
-      "expo-font"
-    ]
+      "expo-font",
+      "@react-native-google-signin/google-signin",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "CalPro needs camera access to scan and photograph your meals."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CalPro needs access to your photos to let you pick meal images from your gallery."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "54ca5244-231c-4d0f-823a-b0758388ba1e"
+      }
+    },
+    "owner": "justbeingaryan"
   }
 }

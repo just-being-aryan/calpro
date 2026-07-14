@@ -1,35 +1,39 @@
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer, DarkTheme, DefaultTheme } from '@react-navigation/native';
+import { StatusBar } from 'expo-status-bar';
 
-type RootStackParamList = {
-  Home: undefined;
-};
-
-const Stack = createNativeStackNavigator<RootStackParamList>();
-
-function HomeScreen() {
-  return (
-    <View style={styles.container}>
-      <Text>CalPro foundation ready.</Text>
-    </View>
-  );
-}
+import { useTheme } from '@/theme/use-theme';
+import { useAuthStore } from '@/store/auth-store';
+import { useAuthBootstrap } from '@/features/auth/hooks/use-auth-bootstrap';
+import { AuthNavigator } from './AuthNavigator';
+import { MainNavigator } from './MainNavigator';
 
 export function RootNavigator() {
+  const theme = useTheme();
+  const isHydrated = useAuthBootstrap();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  const base = theme.mode === 'dark' ? DarkTheme : DefaultTheme;
+  const navigationTheme = {
+    ...base,
+    dark: theme.mode === 'dark',
+    colors: {
+      ...base.colors,
+      background: theme.colors.background.primary,
+      card: theme.colors.surface.primary,
+      text: theme.colors.text.primary,
+      border: theme.colors.surface.secondary,
+      primary: theme.colors.accent.primary,
+    },
+  };
+
+  if (!isHydrated) {
+    return null;
+  }
+
   return (
-    <NavigationContainer>
-      <Stack.Navigator>
-        <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'CalPro' }} />
-      </Stack.Navigator>
+    <NavigationContainer theme={navigationTheme}>
+      {isAuthenticated ? <MainNavigator /> : <AuthNavigator />}
+      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

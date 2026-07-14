@@ -6,6 +6,11 @@ import compression from 'compression';
 import rateLimit from 'express-rate-limit';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middlewares/error-handler.js';
+import { authRouter } from './modules/auth/index.js';
+import { uploadRouter } from './modules/uploads/index.js';
+import { aiRouter } from './modules/ai/index.js';
+import { mealsRouter } from './modules/meals/index.js';
+import { usersRouter } from './modules/users/index.js';
 
 export function createApp() {
   const app = express();
@@ -28,6 +33,12 @@ export function createApp() {
   app.get('/health', (_req, res) => {
     res.status(200).json({ success: true, status: 'ok', uptime: process.uptime() });
   });
+
+  app.use('/api/auth', authRouter);
+  app.use('/api/uploads', uploadRouter);
+  app.use('/api/ai', aiRouter);
+  app.use('/api/meals', mealsRouter);
+  app.use('/api/users', usersRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

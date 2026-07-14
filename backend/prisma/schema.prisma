@@ -6,35 +6,152 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String?
-  name         String?
-  googleId     String?  @unique
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+  APPLE
+}
 
-  meals MealLog[]
+enum PreferredUnits {
+  METRIC
+  IMPERIAL
+}
+
+enum NutritionSource {
+  USDA
+  IFCT
+  FSSAI
+  MANUFACTURER
+  VERIFIED_RECIPE
+}
+
+enum FoodCuisine {
+  INDIAN
+  INTERNATIONAL
+  OTHER
+}
+
+enum MealSource {
+  SCANNED
+  MANUAL
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String?
+  email        String       @unique
+  passwordHash String?
+  profileImage String?
+  authProvider AuthProvider @default(EMAIL)
+  googleId     String?      @unique
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  deletedAt    DateTime?
+
+  preferences  UserPreferences?
+  refreshTokens RefreshToken[]
+  meals         Meal[]
 
   @@map("users")
 }
 
-model MealLog {
-  id          String   @id @default(cuid())
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  imageUrl    String
-  foodName    String
-  calories    Float
-  protein     Float
-  carbs       Float
-  fat         Float
-  servingSize String?
-  weightGrams Float?
-  confidence  Float?
-  createdAt   DateTime @default(now())
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
 
-  @@map("meal_logs")
-  @@index([userId, createdAt])
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model UserPreferences {
+  id                  String         @id @default(cuid())
+  userId              String         @unique
+  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  calorieGoal         Int?
+  proteinGoal         Int?
+  carbGoal            Int?
+  fatGoal             Int?
+  preferredUnits      PreferredUnits @default(METRIC)
+  theme               String         @default("dark")
+  notificationsEnabled Boolean       @default(true)
+  onboardingCompleted Boolean        @default(false)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  @@map("user_preferences")
+}
+
+model Food {
+  id            String        @id @default(cuid())
+  name          String        @unique
+  category      String?
+  cuisine       FoodCuisine   @default(INDIAN)
+  isVegetarian  Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  aliases            FoodAlias[]
+  nutritionProfiles   NutritionProfile[]
+
+  @@map("foods")
+}
+
+model FoodAlias {
+  id     String @id @default(cuid())
+  foodId String
+  food   Food   @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  alias  String
+
+  @@unique([foodId, alias])
+  @@index([alias])
+  @@map("food_aliases")
+}
+
+model NutritionProfile {
+  id                String          @id @default(cuid())
+  foodId            String
+  food              Food            @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  label             String
+  source            NutritionSource
+  sourceRef         String?
+  servingSizeGrams  Float
+  caloriesPer100g   Float
+  proteinPer100g    Float
+  carbsPer100g      Float
+  fatPer100g        Float
+  fiberPer100g      Float?
+  isDefault         Boolean         @default(true)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([foodId])
+  @@map("nutrition_profiles")
+}
+
+model Meal {
+  id              String     @id @default(cuid())
+  userId          String
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  foodName        String
+  imageUrl        String?
+  source          MealSource @default(SCANNED)
+  weightGrams     Float
+  calories        Float
+  protein         Float
+  carbs           Float
+  fat             Float
+  fiber           Float?
+  nutritionSource String?
+  confidence      Float?
+  loggedAt        DateTime   @default(now())
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([userId, loggedAt])
+  @@map("meals")
 }

@@ -6,7 +6,6 @@ const envSchema = z.object({
   PORT: z.coerce.number().default(4000),
 
   DATABASE_URL: z.string().min(1),
-  MONGO_URI: z.string().min(1),
   REDIS_URL: z.string().min(1),
 
   JWT_ACCESS_SECRET: z.string().min(1),
@@ -23,6 +22,20 @@ const envSchema = z.object({
 
   OPENAI_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
+
+  AI_VISION_PROVIDER: z.enum(['gemini', 'claude', 'openai']).default('gemini'),
+  AI_GEMINI_MODEL: z.string().default('gemini-flash-latest'),
+  AI_CLAUDE_MODEL: z.string().default('claude-sonnet-5'),
+  AI_OPENAI_MODEL: z.string().default('gpt-4o'),
+  AI_TEMPERATURE: z.coerce.number().min(0).max(2).default(0.2),
+  AI_TIMEOUT_MS: z.coerce.number().default(30000),
+  AI_RETRY_COUNT: z.coerce.number().min(0).max(5).default(2),
+  AI_MIN_IMAGE_QUALITY_SCORE: z.coerce.number().min(0).max(1).default(0.5),
+  AI_LOW_CONFIDENCE_THRESHOLD: z.coerce.number().min(0).max(1).default(0.55),
+
+  USDA_API_KEY: z.string().optional(),
+  USDA_API_BASE_URL: z.string().default('https://api.nal.usda.gov/fdc/v1'),
 
   RATE_LIMIT_WINDOW_MS: z.coerce.number().default(900000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().default(100),
